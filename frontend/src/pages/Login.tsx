@@ -15,7 +15,7 @@ export function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true); setProblem(null);
-    try { await login(username.trim(), password); nav('/alerts'); }
+    try { const m = await login(username.trim(), password); nav(m.permissions.includes('alerts.view') ? '/alerts' : '/rules'); }
     catch (err) { setProblem(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.'); }
     finally { setBusy(false); }
   }

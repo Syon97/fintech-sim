@@ -5,7 +5,7 @@ import type { Me } from './types';
 interface AuthState {
   me: Me | null;
   loading: boolean;
-  login(username: string, password: string): Promise<void>;
+  login(username: string, password: string): Promise<Me>;
   logout(): Promise<void>;
 }
 const Ctx = createContext<AuthState | null>(null);
@@ -23,7 +23,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     await api('/login', { method: 'POST', body: { username, password } });
-    setMe(unwrap<Me>(await api<unknown>('/me')));
+    const m = unwrap<Me>(await api<unknown>('/me'));
+    setMe(m);
+    return m;
   }, []);
   const logout = useCallback(async () => {
     await api('/logout', { method: 'POST' });

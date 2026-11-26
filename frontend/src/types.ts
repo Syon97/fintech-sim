@@ -105,3 +105,32 @@ export const OUTCOMES: { value: string; label: string }[] = [
   { value: 'no_further_action', label: 'No further action needed' },
   { value: 'escalated_to_compliance', label: 'Escalate to compliance' },
 ];
+
+// ---- Rules and change requests (shapes from RuleReadModel) ----
+export interface RuleVersion { id: number; version: number; severity: string; parameters: Record<string, unknown> }
+export interface Rule {
+  code: string; name: string; type: string; rationale: string;
+  live: RuleVersion | null;
+  pending: { id: number; change_type: 'define' | 'retire'; maker: Person } | null;
+}
+export interface ChangeSummary {
+  id: number; status: 'pending' | 'approved' | 'rejected' | 'withdrawn'; change_type: 'define' | 'retire';
+  rule_code: string; rule_name: string; reason: string;
+  maker: Person; checker: Person | null; created_at: string; decided_at: string | null;
+}
+export interface BacktestResult {
+  events_scanned: number; from_event_id: number | null; to_event_id: number | null;
+  alerts: number; distinct_accounts: number;
+  live_version_id: number | null; live_alerts: number; overlap_with_live: number;
+  top_accounts: { account: string; alerts: number }[]; sample_explanations: string[];
+}
+export interface ChangeDetail extends ChangeSummary {
+  decision_note: string | null;
+  proposal: { rule_type: string; name: string; rationale: string; severity: string; parameters: Record<string, unknown> } | null;
+  current: (RuleVersion & { name: string }) | null;
+  backtests: { id: number; requested_by: Person; created_at: string; result: BacktestResult }[];
+  timeline: { at: string; sentence: string; note: string | null }[];
+  can: { approve: boolean; reject: boolean; withdraw: boolean; backtest: boolean };
+  blocked_reason: string | null;
+}
+export const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
